@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, useNavigate, useLocation, Navig
 import { App as CapacitorApp } from '@capacitor/app';
 import { Dialog } from '@capacitor/dialog';
 import { useAuth } from './context/AuthContext';
+import { listenForNotificationTaps, ensureCheckinReminder } from './utils/checkinReminder';
 import { SubscriptionProvider } from './context/SubscriptionContext';
 import Layout from './components/Layout';
 import ScrollToTop from './components/ScrollToTop';
@@ -28,6 +29,7 @@ const Settings = lazy(() => import('./pages/Settings'));
 const ShareReport = lazy(() => import('./pages/ShareReport'));
 const FlarePhotos = lazy(() => import('./pages/FlarePhotos'));
 const Weather = lazy(() => import('./pages/Weather'));
+const Documents = lazy(() => import('./pages/Documents'));
 
 // Re-show the medical disclaimer only after the app has been away this long
 const DISCLAIMER_REPROMPT_MS = 30 * 60 * 1000;
@@ -126,6 +128,16 @@ function HardwareBackButton() {
   return null;
 }
 
+// Tapping a reminder notification opens the screen it points to (e.g. the tracker)
+function NotificationTapHandler() {
+  const navigate = useNavigate();
+
+  useEffect(() => listenForNotificationTaps(route => navigate(route)), [navigate]);
+  useEffect(() => { ensureCheckinReminder(); }, []);
+
+  return null;
+}
+
 // Protected Route Wrapper
 function RequireAuth({ children }) {
   const { user, loading } = useAuth();
@@ -183,6 +195,7 @@ export default function App() {
       <Router>
         <ScrollToTop />
         <HardwareBackButton />
+        <NotificationTapHandler />
         <Routes>
           {/* Public Routes */}
           <Route path="/login" element={<Layout><Login /></Layout>} />
@@ -213,6 +226,7 @@ export default function App() {
                   <Route path="/share" element={<ShareReport />} />
                   <Route path="/photos" element={<FlarePhotos />} />
                   <Route path="/weather" element={<Weather />} />
+                  <Route path="/documents" element={<Documents />} />
                 </Routes>
                 </Suspense>
               </Layout>
