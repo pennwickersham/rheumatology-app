@@ -27,7 +27,7 @@ export const diseases = [
       { title: 'Rheumatoid Arthritis: MedlinePlus Health Topic', publisher: 'U.S. National Library of Medicine', url: 'https://medlineplus.gov/rheumatoidarthritis.html' },
       { title: 'Rheumatoid Arthritis — Patient Education', publisher: 'American College of Rheumatology', url: 'https://rheumatology.org/patients' },
     ],
-    relatedMedications: ['methotrexate', 'hydroxychloroquine', 'sulfasalazine', 'leflunomide', 'adalimumab', 'etanercept', 'infliximab', 'certolizumab', 'golimumab', 'tocilizumab', 'abatacept', 'rituximab', 'sarilumab', 'tofacitinib', 'baricitinib', 'upadacitinib', 'prednisone', 'naproxen', 'celecoxib'],
+    relatedMedications: ['methotrexate', 'hydroxychloroquine', 'sulfasalazine', 'leflunomide', 'adalimumab', 'etanercept', 'infliximab', 'certolizumab', 'golimumab', 'tocilizumab', 'abatacept', 'rituximab', 'sarilumab', 'tofacitinib', 'baricitinib', 'upadacitinib', 'prednisone', 'naproxen', 'celecoxib', 'cyclosporine', 'diclofenac'],
   },
   {
     id: 'systemic-lupus',
@@ -83,7 +83,7 @@ export const diseases = [
       { title: 'Psoriatic Arthritis: MedlinePlus Health Topic', publisher: 'U.S. National Library of Medicine', url: 'https://medlineplus.gov/psoriaticarthritis.html' },
       { title: 'Psoriatic Arthritis — Patient Education', publisher: 'American College of Rheumatology', url: 'https://rheumatology.org/patients' },
     ],
-    relatedMedications: ['methotrexate', 'adalimumab', 'etanercept', 'infliximab', 'certolizumab', 'golimumab', 'secukinumab', 'ixekizumab', 'guselkumab', 'upadacitinib', 'tofacitinib', 'apremilast', 'naproxen', 'celecoxib', 'sulfasalazine', 'leflunomide', 'prednisone', 'guselkumab', 'risankizumab', 'ustekinumab', 'bimekizumab'],
+    relatedMedications: ['methotrexate', 'adalimumab', 'etanercept', 'infliximab', 'certolizumab', 'golimumab', 'secukinumab', 'ixekizumab', 'guselkumab', 'upadacitinib', 'tofacitinib', 'apremilast', 'naproxen', 'celecoxib', 'sulfasalazine', 'leflunomide', 'prednisone', 'risankizumab', 'ustekinumab', 'bimekizumab', 'deucravacitinib', 'tildrakizumab'],
   },
   {
     id: 'ankylosing-spondylitis',
@@ -110,7 +110,7 @@ export const diseases = [
       { title: 'Ankylosing Spondylitis: MedlinePlus Health Topic', publisher: 'U.S. National Library of Medicine', url: 'https://medlineplus.gov/ankylosingspondylitis.html' },
       { title: 'Spondyloarthritis — Patient Education', publisher: 'American College of Rheumatology', url: 'https://rheumatology.org/patients' },
     ],
-    relatedMedications: ['naproxen', 'celecoxib', 'indomethacin', 'adalimumab', 'etanercept', 'infliximab', 'certolizumab', 'golimumab', 'secukinumab', 'ixekizumab', 'upadacitinib', 'tofacitinib', 'sulfasalazine', 'prednisone', 'bimekizumab'],
+    relatedMedications: ['naproxen', 'celecoxib', 'indomethacin', 'adalimumab', 'etanercept', 'infliximab', 'certolizumab', 'golimumab', 'secukinumab', 'ixekizumab', 'upadacitinib', 'tofacitinib', 'sulfasalazine', 'prednisone', 'bimekizumab', 'diclofenac'],
   },
   {
     id: 'gout',
@@ -137,7 +137,7 @@ export const diseases = [
       { title: 'Gout: MedlinePlus Health Topic', publisher: 'U.S. National Library of Medicine', url: 'https://medlineplus.gov/gout.html' },
       { title: 'Gout — Patient Education', publisher: 'American College of Rheumatology', url: 'https://rheumatology.org/patients' },
     ],
-    relatedMedications: ['colchicine', 'allopurinol', 'febuxostat', 'pegloticase', 'naproxen', 'indomethacin', 'celecoxib', 'prednisone', 'methylprednisolone', 'canakinumab', 'anakinra'],
+    relatedMedications: ['colchicine', 'allopurinol', 'febuxostat', 'pegloticase', 'naproxen', 'indomethacin', 'celecoxib', 'prednisone', 'methylprednisolone', 'canakinumab', 'anakinra', 'probenecid'],
   },
   {
     id: 'sjogrens-syndrome',
@@ -166,7 +166,7 @@ export const diseases = [
       { title: 'Sjögren\'s Syndrome: MedlinePlus Health Topic', publisher: 'U.S. National Library of Medicine', url: 'https://medlineplus.gov/sjogrenssyndrome.html' },
       { title: 'Sjögren\'s Disease — Patient Education', publisher: 'American College of Rheumatology', url: 'https://rheumatology.org/patients' },
     ],
-    relatedMedications: ['hydroxychloroquine', 'pilocarpine', 'cevimeline', 'prednisone', 'rituximab', 'methotrexate', 'azathioprine', 'mycophenolate'],
+    relatedMedications: ['hydroxychloroquine', 'pilocarpine', 'cevimeline', 'prednisone', 'rituximab', 'methotrexate', 'azathioprine', 'mycophenolate', 'ianalumab'],
   },
   {
     id: 'vasculitis',
@@ -195,7 +195,7 @@ export const diseases = [
       { title: 'Vasculitis — Patient Education', publisher: 'American College of Rheumatology', url: 'https://rheumatology.org/patients' },
       { title: 'Vasculitis Disease Information', publisher: 'Vasculitis Foundation', url: 'https://www.vasculitisfoundation.org' },
     ],
-    relatedMedications: ['prednisone', 'methylprednisolone', 'cyclophosphamide', 'rituximab', 'azathioprine', 'mycophenolate', 'methotrexate', 'tocilizumab'],
+    relatedMedications: ['prednisone', 'methylprednisolone', 'cyclophosphamide', 'rituximab', 'azathioprine', 'mycophenolate', 'methotrexate', 'tocilizumab', 'avacopan', 'mepolizumab', 'benralizumab', 'upadacitinib'],
   },
   {
     id: 'osteoarthritis',
@@ -223,7 +223,7 @@ export const diseases = [
       { title: 'Osteoarthritis: MedlinePlus Health Topic', publisher: 'U.S. National Library of Medicine', url: 'https://medlineplus.gov/osteoarthritis.html' },
       { title: 'Osteoarthritis — Patient Education', publisher: 'American College of Rheumatology', url: 'https://rheumatology.org/patients' },
     ],
-    relatedMedications: ['naproxen', 'celecoxib', 'meloxicam', 'ibuprofen', 'duloxetine', 'prednisone', 'methylprednisolone'],
+    relatedMedications: ['naproxen', 'celecoxib', 'meloxicam', 'ibuprofen', 'duloxetine', 'prednisone', 'methylprednisolone', 'diclofenac'],
   },
   {
     id: 'polymyalgia-rheumatica',
@@ -251,7 +251,7 @@ export const diseases = [
       { title: 'Polymyalgia Rheumatica: MedlinePlus Health Topic', publisher: 'U.S. National Library of Medicine', url: 'https://medlineplus.gov/polymyalgiarheumatica.html' },
       { title: 'Polymyalgia Rheumatica — Patient Fact Sheet', publisher: 'American College of Rheumatology', url: 'https://rheumatology.org/patients' },
     ],
-    relatedMedications: ['prednisone', 'methylprednisolone', 'methotrexate', 'tocilizumab', 'naproxen', 'ibuprofen'],
+    relatedMedications: ['prednisone', 'methylprednisolone', 'methotrexate', 'tocilizumab', 'naproxen', 'ibuprofen', 'sarilumab', 'secukinumab'],
   },
   {
     id: 'cppd-pseudogout',
@@ -334,7 +334,7 @@ export const diseases = [
       { title: 'ANCA Vasculitis — Patient Education', publisher: 'American College of Rheumatology', url: 'https://rheumatology.org/patients' },
       { title: 'Vasculitis: MedlinePlus Health Topic', publisher: 'U.S. National Library of Medicine', url: 'https://medlineplus.gov/vasculitis.html' },
     ],
-    relatedMedications: ['prednisone', 'methylprednisolone', 'cyclophosphamide', 'rituximab', 'azathioprine', 'mycophenolate', 'methotrexate'],
+    relatedMedications: ['prednisone', 'methylprednisolone', 'cyclophosphamide', 'rituximab', 'azathioprine', 'mycophenolate', 'methotrexate', 'avacopan'],
   },
   {
     id: 'fibromyalgia',
@@ -364,7 +364,7 @@ export const diseases = [
       { title: 'Fibromyalgia: MedlinePlus Health Topic', publisher: 'U.S. National Library of Medicine', url: 'https://medlineplus.gov/fibromyalgia.html' },
       { title: 'Fibromyalgia — Patient Education', publisher: 'American College of Rheumatology', url: 'https://rheumatology.org/patients' },
     ],
-    relatedMedications: ['duloxetine', 'naproxen', 'ibuprofen', 'meloxicam', 'celecoxib', 'prednisone'],
+    relatedMedications: ['duloxetine', 'naproxen', 'ibuprofen', 'meloxicam', 'celecoxib', 'prednisone', 'cyclobenzaprine-sl', 'milnacipran', 'pregabalin'],
   },
   {
     id: 'dermatomyositis',
@@ -422,7 +422,7 @@ export const diseases = [
       { title: 'Scleroderma: MedlinePlus Health Topic', publisher: 'U.S. National Library of Medicine', url: 'https://medlineplus.gov/scleroderma.html' },
       { title: 'Scleroderma — Patient Education', publisher: 'American College of Rheumatology', url: 'https://rheumatology.org/patients' },
     ],
-    relatedMedications: ['mycophenolate', 'methotrexate', 'cyclophosphamide', 'rituximab', 'tocilizumab', 'prednisone'],
+    relatedMedications: ['mycophenolate', 'methotrexate', 'cyclophosphamide', 'rituximab', 'tocilizumab', 'prednisone', 'nintedanib', 'nerandomilast'],
   },
 ];
 

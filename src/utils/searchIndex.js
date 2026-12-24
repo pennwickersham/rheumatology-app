@@ -18,6 +18,10 @@ const featurePages = [
   { title: 'Clinic Visit Prep', subtitle: 'Get the most from your appointment', path: '/clinic-visit', icon: 'clipboard', keywords: 'appointment visit prepare questions checklist doctor' },
   { title: 'When to Call', subtitle: 'Urgency guidance for symptoms', path: '/when-to-call', icon: 'phone', keywords: 'emergency urgent call 911 er doctor help' },
   { title: 'Ask RheumBot', subtitle: 'AI-powered rheumatology Q&A', path: '/chatbot', icon: 'chat', keywords: 'chat ai question ask bot' },
+  { title: 'My Health Record', subtitle: 'Conditions, allergies, surgeries, vaccines and past medicines', path: '/health-record', icon: 'user', keywords: 'medical history record allergy allergies surgery hospital family vaccine immunization past medication lab insurance emergency contact doctor' },
+  { title: 'Save & Export My Data', subtitle: 'Full backup, restore, PDF and spreadsheet copies', path: '/settings', icon: 'share', keywords: 'export backup restore save download transfer new phone data csv zip' },
+  { title: 'My Medications', subtitle: 'Your list, doses and reminders', path: '/my-medications', icon: 'clipboard', keywords: 'my medication list dose reminder injection site hold' },
+  { title: 'Labs & Imaging', subtitle: 'Store results and scans', path: '/documents', icon: 'file', keywords: 'lab result imaging xray mri upload document' },
   { title: 'Disease Library', subtitle: 'Browse all conditions', path: '/diseases', icon: 'bone', keywords: 'disease condition diagnosis library' },
   { title: 'Medication Library', subtitle: 'Browse all medications', path: '/medications', icon: 'pill', keywords: 'medication drug library formulary' },
 ];
@@ -60,7 +64,7 @@ function buildIndex() {
       subtitle: (m.brandNames || []).join(', '),
       path: `/medications/${m.id}`,
       icon: m.icon || 'pill',
-      haystack: `${m.genericName} ${(m.brandNames || []).join(' ')} ${m.drugClass || ''} ${(m.commonSideEffects || []).join(' ')}`.toLowerCase(),
+      haystack: `${m.genericName} ${(m.brandNames || []).join(' ')} ${m.drugClass || ''} ${(m.commonSideEffects || []).join(' ')} ${(m.uses || []).join(' ')}`.toLowerCase(),
     });
   });
 

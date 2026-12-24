@@ -49,7 +49,7 @@ function DocumentViewer({ doc, onClose }) {
             <div className="loading-container"><div className="spinner" /></div>
           ) : !state.base64 ? (
             <p style={{ fontSize: 'var(--font-sm)', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-              This file is not on this device. Uploaded files are not part of backups, so it may have been left behind on another phone. You can delete this entry and upload the file again.
+              This file is not on this device. It may have been left behind on another phone, or restored from an older backup that did not include files. You can delete this entry and upload the file again.
             </p>
           ) : (
             <>
@@ -235,7 +235,7 @@ export default function Documents() {
       </div>
 
       <p style={{ fontSize: 'var(--font-xs)', color: 'var(--text-muted)', marginTop: 'var(--space-lg)', lineHeight: 1.5 }}>
-        Files you add stay on this device and are never uploaded by the app. They leave your phone only when you choose to share them or an appointment PDF. Uploaded files are not included in Settings backups.
+        Files you add stay on this device and are never uploaded by the app. They leave your phone only when you choose to share them or an appointment PDF. They are included when you use Export everything in Settings.
       </p>
 
       {viewing && <DocumentViewer doc={viewing} onClose={() => setViewing(null)} />}

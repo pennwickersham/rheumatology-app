@@ -17,6 +17,7 @@ import {
   holdReasonLabel, siteLabel, fmtShort, daysBetween, addDays, todayKey, toKey,
 } from './medSchedule';
 import { loadFromStorage, saveToStorage } from './storage';
+import { historyLines } from './healthRecord';
 
 export const REPORT_RANGES = [
   { days: 30, label: '30 days' },
@@ -28,12 +29,13 @@ export const REPORT_SECTIONS = [
   { id: 'scores', label: 'Symptom scores', hint: 'pain, global, fatigue, morning stiffness' },
   { id: 'joints', label: 'Joint counts', hint: 'tender and swollen, 28- or 68-joint map' },
   { id: 'meds', label: 'Medications', hint: 'schedule, doses, injection sites, holds' },
+  { id: 'history', label: 'Medical history', hint: 'conditions, allergies, past medicines, surgeries, vaccines, labs' },
   { id: 'tracker', label: 'Daily tracker', hint: 'averages, rash days, your notes' },
   { id: 'photos', label: 'Flare photos', hint: 'photos you marked to share, PDF only' },
   { id: 'weather', label: 'Weather and symptoms', hint: 'pressure, humidity and pain patterns' },
 ];
 
-const ALL = { scores: true, joints: true, meds: true, tracker: true, photos: true, weather: true };
+const ALL = { scores: true, joints: true, meds: true, history: true, tracker: true, photos: true, weather: true };
 const PREFS_KEY = 'care_report_prefs';
 
 // The note and choices are remembered as a draft so a patient can add to them before the visit.
@@ -75,7 +77,7 @@ function collectMeds(since, days) {
     const last = mine[mine.length - 1];
     return {
       name: medName(m),
-      schedule: describeSchedule(m),
+      schedule: [m.dose, describeSchedule(m)].filter(Boolean).join(' · '),
       lastDose: last ? last.date : null,
       nextDue: needsAnchor(getSchedule(m)) && !m.hold ? nextDue(m) : null,
       hold: m.hold ? { since: m.hold.since, reason: holdReasonLabel(m.hold.reason).toLowerCase() } : null,
@@ -127,6 +129,7 @@ export function collectReport({ days = 30, include = ALL, note = '' } = {}) {
     scores: include.scores ? scores : null,
     joints: include.joints ? joints : null,
     meds: include.meds ? collectMeds(since, days) : null,
+    history: include.history ? historyLines() : null,
     tracker: include.tracker ? collectTracker(since) : null,
     weather: include.weather ? weatherReportLines(days) : null,
     photos: null,        // filled in by attachPhotos() (photos live in IndexedDB, which is async)
@@ -151,6 +154,7 @@ export function sectionCounts(days) {
     scores: plural(r.scores.length, 'check-in'),
     joints: plural(r.joints.length, 'joint map'),
     meds: plural(r.meds.rows.length, 'medication'),
+    history: plural(r.history.reduce((n, s) => n + s.items.length, 0), 'entry').replace(/entrys$/, 'entries') + ' in My Health Record',
     tracker: plural(r.tracker.days, 'day') + ' logged',
     photos: '',
     weather: getWeatherPrefs().enabled ? getWeatherPrefs().place : 'off (turn on in Weather & Symptoms)',
@@ -198,6 +202,11 @@ export function reportToText(r) {
       L.push('Doses logged: ' + r.meds.doses.map(d => `${d.name} ${d.count}` + (d.sites.length ? ` (${d.sites.join(', ')})` : '')).join('; '));
     }
     if (r.meds.holds.length) L.push('Holds: ' + r.meds.holds.join('; '));
+  }
+
+  if (r.history?.length) {
+    head('Medical history');
+    r.history.forEach(s => { L.push(s.title + ':'); s.items.forEach(i => L.push('- ' + i)); });
   }
 
   if (r.tracker) {

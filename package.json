@@ -20,6 +20,7 @@
     "@capacitor/local-notifications": "^8.3.1",
     "@capacitor/share": "^8.0.1",
     "@revenuecat/purchases-capacitor": "^13.2.0",
+    "fflate": "^0.8.3",
     "jspdf": "^4.2.1",
     "lucide-react": "^1.21.0",
     "react": "^19.2.4",

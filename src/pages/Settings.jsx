@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { exportBackup, importBackup } from '../utils/backup';
+import DataExport from '../components/DataExport';
 import { TEXT_SIZES, getTextSize, setTextSize } from '../utils/textSize';
 import {
   checkinReminderSupported, getCheckinReminder, enableCheckinReminder, disableCheckinReminder,
@@ -8,8 +8,6 @@ import {
 
 export default function Settings() {
   const navigate = useNavigate();
-  const fileRef = useRef(null);
-  const [msg, setMsg] = useState('');
   const [size, setSize] = useState(() => getTextSize());
   const [reminder, setReminder] = useState(() => getCheckinReminder());
   const [reminderMsg, setReminderMsg] = useState('');
@@ -38,28 +36,6 @@ export default function Settings() {
     else setReminder(prev => ({ ...prev, time }));
   };
 
-  const onExport = async () => {
-    try {
-      await exportBackup();
-      setMsg('Backup created. Keep it somewhere private — it contains your health notes.');
-    } catch (e) {
-      console.error(e);
-      setMsg('Could not create the backup.');
-    }
-  };
-
-  const onImport = async (e) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    try {
-      const n = importBackup(await file.text());
-      setMsg(`Restored ${n} items. Reopen the app screens to see them.`);
-    } catch (err) {
-      setMsg(err.message);
-    }
-  };
-
   const onSize = (key) => {
     setTextSize(key);
     setSize(key);
@@ -77,6 +53,14 @@ export default function Settings() {
           Keep a list of what you take, set daily reminders, and check interactions in one tap.
         </p>
         <button className="btn" onClick={() => navigate('/my-medications')}>Open My Medications</button>
+      </div>
+
+      <div className="card glass-morphism" style={{ padding: 'var(--space-lg)', display: 'block', marginBottom: 'var(--space-lg)' }}>
+        <h2 style={{ fontSize: 'var(--font-lg)', marginBottom: 'var(--space-sm)' }}>My Health Record</h2>
+        <p style={{ fontSize: 'var(--font-sm)', color: 'var(--text-secondary)', marginBottom: 'var(--space-md)' }}>
+          Conditions, allergies, past medicines, surgeries, vaccines, lab values and your care team.
+        </p>
+        <button className="btn" onClick={() => navigate('/health-record')}>Open My Health Record</button>
       </div>
 
       <div className="card glass-morphism" style={{ padding: 'var(--space-lg)', display: 'block', marginBottom: 'var(--space-lg)' }}>
@@ -134,18 +118,7 @@ export default function Settings() {
         {reminderMsg && <p role="status" style={{ fontSize: 'var(--font-sm)', marginTop: 'var(--space-md)', color: 'var(--text-secondary)' }}>{reminderMsg}</p>}
       </div>
 
-      <div className="card glass-morphism" style={{ padding: 'var(--space-lg)', display: 'block' }}>
-        <h2 style={{ fontSize: 'var(--font-lg)', marginBottom: 'var(--space-sm)' }}>Backup and restore</h2>
-        <p style={{ fontSize: 'var(--font-sm)', color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: 'var(--space-md)' }}>
-          Your symptom tracker, scores, medication list, and checklists live only on this device. Create a backup before changing phones or reinstalling the app. Uploaded lab and imaging files are not included, so keep your originals.
-        </p>
-        <div style={{ display: 'flex', gap: 'var(--space-sm)', flexWrap: 'wrap' }}>
-          <button className="btn" onClick={onExport}>Create backup</button>
-          <button className="btn btn--outline" onClick={() => fileRef.current?.click()}>Restore from file</button>
-          <input ref={fileRef} type="file" accept="application/json,.json" onChange={onImport} style={{ display: 'none' }} />
-        </div>
-        {msg && <p role="status" style={{ fontSize: 'var(--font-sm)', marginTop: 'var(--space-md)', color: 'var(--text-secondary)' }}>{msg}</p>}
-      </div>
+      <DataExport />
     </div>
   );
 }

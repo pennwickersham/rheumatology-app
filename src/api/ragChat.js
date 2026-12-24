@@ -21,7 +21,7 @@
    ===================================================================== */
 
 import { callProxy } from './gemini';
-import { medications, drugClasses } from '../data/medications';
+import { medications, drugClasses, isPhysicianReviewed } from '../data/medications';
 import { diseases } from '../data/diseases';
 import { getDrugDetails } from './fda';
 import { searchArticles, fetchAbstracts } from './pubmed';
@@ -50,9 +50,11 @@ const CLASS_SYNONYMS = {
   'dmards': ['dmard', 'disease-modifying', 'disease modifying'],
   'immunosuppressants': ['immunosuppress'],
   'biologics': ['biologic', 'tnf', 'anti-tnf'],
-  'jak-inhibitors': ['jak inhibitor', 'jak-inhibitor', 'janus kinase'],
+  'jak-inhibitors': ['jak inhibitor', 'jak-inhibitor', 'janus kinase', 'tyk2'],
   'corticosteroids': ['corticosteroid', 'steroid', 'glucocorticoid'],
   'gout-specific': ['urate lowering', 'urate-lowering'],
+  'bone-health': ['osteoporosis', 'bisphosphonate', 'bone density', 'bone loss'],
+  'lung-fibrosis': ['pulmonary fibrosis', 'lung fibrosis', 'interstitial lung', 'antifibrotic'],
   'other': [],
 };
 
@@ -108,7 +110,10 @@ async function buildMedChunk(med) {
   }
   // Physician-reviewed summary always available (also covers offline)
   parts.push(
-    `PHYSICIAN-REVIEWED SUMMARY — ${med.genericName} (${med.brandNames.join(', ')}): ` +
+    `${isPhysicianReviewed(med) ? 'PHYSICIAN-REVIEWED SUMMARY' : 'SUMMARY FROM FDA LABELING'} — ${med.genericName} (${med.brandNames.join(', ')}): ` +
+    (med.alert ? `IMPORTANT SAFETY NOTICE: ${med.alert} ` : '') +
+    (med.uses ? `FDA-approved rheumatology uses: ${med.uses.join('; ')}. ` : '') +
+    (med.whatsNew ? `Recent change (${med.whatsNew.date}): ${med.whatsNew.text} ` : '') +
     `Common side effects: ${med.commonSideEffects.join('; ')}. ` +
     `Serious side effects: ${med.seriousSideEffects.join('; ')}.`
   );
