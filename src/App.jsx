@@ -30,6 +30,8 @@ const ShareReport = lazy(() => import('./pages/ShareReport'));
 const FlarePhotos = lazy(() => import('./pages/FlarePhotos'));
 const Weather = lazy(() => import('./pages/Weather'));
 const Documents = lazy(() => import('./pages/Documents'));
+const HealthRecord = lazy(() => import('./pages/HealthRecord'));
+import StorageWarning from './components/StorageWarning';
 
 // Re-show the medical disclaimer only after the app has been away this long
 const DISCLAIMER_REPROMPT_MS = 30 * 60 * 1000;
@@ -192,6 +194,7 @@ export default function App() {
   return (
     <SubscriptionProvider>
       {showDisclaimer && <DisclaimerModal onAccept={() => setDisclaimerAccepted(true)} onDecline={handleDecline} />}
+      <StorageWarning />
       <Router>
         <ScrollToTop />
         <HardwareBackButton />
@@ -227,6 +230,7 @@ export default function App() {
                   <Route path="/photos" element={<FlarePhotos />} />
                   <Route path="/weather" element={<Weather />} />
                   <Route path="/documents" element={<Documents />} />
+                  <Route path="/health-record" element={<HealthRecord />} />
                 </Routes>
                 </Suspense>
               </Layout>

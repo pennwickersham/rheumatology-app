@@ -199,7 +199,7 @@ export default function FlarePhotos() {
       <p style={{ ...mutedStyle, marginTop: 'var(--space-lg)', lineHeight: 1.5 }}>
         Photos are stored only on this device, inside RheumCompanion. They are not uploaded, not added to your
         phone's photo library, and location data is removed. A photo leaves your phone only if you include it in a summary
-        you share. Photos are not part of app backups, so deleting the app deletes them.
+        you share. Deleting the app deletes them, so use Export everything in Settings to keep a copy.
       </p>
       {photos.length > 0 && (
         <button className="btn btn--outline btn--sm" style={{ marginTop: 'var(--space-sm)' }} onClick={removeAll}>Delete all photos</button>

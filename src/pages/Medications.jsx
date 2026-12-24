@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
-import { medications, drugClasses, getMedicationById, getMedicationsByClass, searchMedications, getDrugClassById } from '../data/medications';
+import { medications, drugClasses, getMedicationById, getMedicationsByClass, searchMedications, getDrugClassById, getRecentlyUpdated, isPhysicianReviewed } from '../data/medications';
 import { getDrugDetails } from '../api/fda';
 import { formatSectionTitle, getSectionPriority } from '../utils/formatFda';
 import { Icon } from '../components/Icons';
@@ -14,6 +14,11 @@ function formatLabelDate(raw) {
   const m = parseInt(raw.slice(4, 6), 10);
   return `${months[m - 1] || ''} ${parseInt(raw.slice(6, 8), 10)}, ${raw.slice(0, 4)}`;
 }
+
+const monthLabel = ym => {
+  const [y, m] = ym.split('-').map(Number);
+  return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+};
 
 export default function Medications() {
   const { id } = useParams();
@@ -134,6 +139,31 @@ export default function Medications() {
           </div>
         </div>
 
+        {selectedMed.alert && (
+          <div role="alert" className="card" style={{ display: 'block', padding: 'var(--space-lg)', marginBottom: 'var(--space-xl)', border: '1px solid var(--danger)', background: 'rgba(244, 63, 94, 0.08)' }}>
+            <strong style={{ color: 'var(--danger)', display: 'block', marginBottom: '4px' }}>Safety notice</strong>
+            <p style={{ fontSize: 'var(--font-sm)', lineHeight: 1.6 }}>{selectedMed.alert}</p>
+          </div>
+        )}
+
+        {(selectedMed.uses || selectedMed.whatsNew) && (
+          <div className="card glass-morphism" style={{ display: 'block', padding: 'var(--space-lg)', marginBottom: 'var(--space-xl)' }}>
+            {selectedMed.uses && (
+              <>
+                <h2 style={{ fontSize: 'var(--font-base)', marginBottom: 'var(--space-sm)' }}>FDA-approved rheumatology uses</h2>
+                <ul style={{ margin: 0, paddingLeft: '20px', fontSize: 'var(--font-sm)', lineHeight: 1.6, color: 'var(--text-secondary)' }}>
+                  {selectedMed.uses.map(u => <li key={u}>{u}</li>)}
+                </ul>
+              </>
+            )}
+            {selectedMed.whatsNew && (
+              <p style={{ fontSize: 'var(--font-sm)', lineHeight: 1.6, color: 'var(--text-secondary)', marginTop: selectedMed.uses ? 'var(--space-md)' : 0 }}>
+                <strong style={{ color: 'var(--accent-primary)' }}>New, {monthLabel(selectedMed.whatsNew.date)}:</strong> {selectedMed.whatsNew.text}
+              </p>
+            )}
+          </div>
+        )}
+
         {/* Side Effects */}
         <div className="section-header stagger-item">
           <h2 className="section-header__title" style={{ fontSize: 'var(--font-lg)' }}>Safety Profile</h2>
@@ -199,7 +229,7 @@ export default function Medications() {
           </div>
 
           <p style={{ fontSize: 'var(--font-xs)', color: 'var(--text-muted)', marginTop: 'var(--space-lg)', lineHeight: 1.5 }}>
-            Source: FDA Prescribing Information for {selectedMed.genericName} (see Sources &amp; References below). Physician-reviewed summary.
+            Source: FDA Prescribing Information for {selectedMed.genericName} (see Sources &amp; References below). {isPhysicianReviewed(selectedMed) ? 'Physician-reviewed summary.' : 'Summarized from the FDA label, December 2026.'}
           </p>
         </div>
 
@@ -213,7 +243,7 @@ export default function Medications() {
             {getMonitoring(selectedMed).map(item => <li key={item}>{item}</li>)}
           </ul>
           <p style={{ fontSize: 'var(--font-xs)', color: 'var(--text-muted)', marginTop: 'var(--space-md)' }}>
-            Content last reviewed {CONTENT_LAST_REVIEWED}.
+            {isPhysicianReviewed(selectedMed) ? `Content last reviewed ${CONTENT_LAST_REVIEWED}.` : 'Summarized from the FDA label, December 2026.'}
           </p>
         </div>
 
@@ -346,7 +376,7 @@ export default function Medications() {
                 <Icon name="info" size={20} color="var(--text-muted)" />
               </div>
               <div>
-                The Safety Profile summary above is derived from FDA prescribing information and reviewed by a board-certified rheumatologist. Full label text is sourced live from the FDA openFDA Drug Label API. This information is provided for educational purposes only. Always consult with your healthcare provider or pharmacist before making medical decisions.
+                The Safety Profile summary above is derived from FDA prescribing information{isPhysicianReviewed(selectedMed) ? ' and reviewed by a board-certified rheumatologist' : ''}. Full label text is sourced live from the FDA openFDA Drug Label API. This information is provided for educational purposes only. Always consult with your healthcare provider or pharmacist before making medical decisions.
               </div>
             </div>
           </div>
@@ -415,6 +445,27 @@ export default function Medications() {
             >
               <Icon name={cls.icon} size={16} /> 
               <span>{cls.name}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {!search && activeClass === 'all' && (
+        <div className="card glass-morphism" style={{ display: 'block', padding: 'var(--space-lg)', marginBottom: 'var(--space-lg)' }}>
+          <h2 style={{ fontSize: 'var(--font-lg)', marginBottom: '2px' }}>New in rheumatology</h2>
+          <p style={{ fontSize: 'var(--font-xs)', color: 'var(--text-muted)', marginBottom: 'var(--space-sm)' }}>Recent FDA approvals and new uses</p>
+          {getRecentlyUpdated().map(m => (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => navigate(`/medications/${m.id}`)}
+              style={{ display: 'block', width: '100%', textAlign: 'left', background: 'none', border: 'none', borderTop: '1px solid var(--border)', padding: '10px 0', cursor: 'pointer', color: 'inherit', font: 'inherit' }}
+            >
+              <span style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', fontSize: 'var(--font-sm)', fontWeight: 700, color: 'var(--text-primary)' }}>
+                <span>{m.genericName} ({m.brandNames[0]})</span>
+                <span style={{ color: 'var(--accent-primary)', whiteSpace: 'nowrap', fontWeight: 600 }}>{monthLabel(m.whatsNew.date)}</span>
+              </span>
+              <span style={{ display: 'block', fontSize: 'var(--font-xs)', color: 'var(--text-secondary)', lineHeight: 1.5, marginTop: '2px' }}>{m.whatsNew.text}</span>
             </button>
           ))}
         </div>

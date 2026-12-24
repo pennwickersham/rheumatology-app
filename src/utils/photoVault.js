@@ -103,6 +103,18 @@ export async function addPhoto(file, meta = {}) {
   return rec;
 }
 
+// Restore: put a photo from a backup back under its original id.
+export async function importPhoto(meta, blob) {
+  const bitmap = await loadBitmap(blob);
+  const thumb = await encode(bitmap, THUMB_PX, 0.75);
+  const rec = {
+    id: meta.id, ts: Number(meta.ts) || Date.now(), date: String(meta.date || todayKey()), sign: String(meta.sign || 'other'),
+    note: String(meta.note || ''), share: meta.share !== false, w: bitmap.width, h: bitmap.height, blob, thumb: thumb.blob,
+  };
+  bitmap.close?.();
+  await tx('readwrite', s => s.put(rec));
+}
+
 export async function listPhotos() {
   if (!photosSupported()) return [];
   const all = await tx('readonly', s => s.getAll());

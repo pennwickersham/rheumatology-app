@@ -7,10 +7,15 @@ const FDA_BASE_URL = 'https://api.fda.gov/drug/label.json';
  * @returns {Promise<Array>} Array of label results
  */
 export async function searchDrugLabels(drugName, limit = 5) {
-  const query = encodeURIComponent(
-    `openfda.generic_name:"${drugName}" OR openfda.brand_name:"${drugName}"`
-  );
-  const url = `${FDA_BASE_URL}?search=${query}&limit=${limit}`;
+  // An exact generic name first: a plain match also returns combination, eye-drop and
+  // homeopathic products that merely contain the ingredient.
+  const exact = await fetchLabels(`openfda.generic_name.exact:"${drugName.toUpperCase()}"`, limit);
+  if (exact.length) return exact;
+  return fetchLabels(`openfda.generic_name:"${drugName}" OR openfda.brand_name:"${drugName}"`, limit);
+}
+
+async function fetchLabels(search, limit) {
+  const url = `${FDA_BASE_URL}?search=${encodeURIComponent(search)}&limit=${limit}`;
 
   try {
     const response = await fetch(url);

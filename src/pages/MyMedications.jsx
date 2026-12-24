@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { WhenInput } from '../components/RecordFields';
+import { getSection, saveItem, formatWhen } from '../utils/healthRecord';
 import { medications, getMedicationById } from '../data/medications';
 import { getMyMeds, addMyMed, updateMyMed, removeMyMed, holdMyMed, resumeMyMed } from '../utils/myMeds';
 import { syncReminders, remindersSupported } from '../utils/reminders';
@@ -49,7 +51,9 @@ function SitePicker({ value, onChange }) {
   );
 }
 
-function MedCard({ m, name, onCommit, onOpenInfo, startOpen }) {
+const STOP_REASONS = getSection('pastMeds').fields.find(f => f.name === 'reason').options;
+
+function MedCard({ m, name, onCommit, onSave, onOpenInfo, startOpen }) {
   const [panel, setPanel] = useState(startOpen ? 'schedule' : null);
   const [doseDate, setDoseDate] = useState(todayKey());
   const [site, setSite] = useState('');
@@ -64,7 +68,7 @@ function MedCard({ m, name, onCommit, onOpenInfo, startOpen }) {
   const toggle = p => {
     setPanel(cur => (cur === p ? null : p));
     if (p === 'log') { setDoseDate(todayKey()); setSite(route === 'injection' ? suggestSite() : ''); }
-    if (p === 'hold') setReason('');
+    if (p === 'hold' || p === 'remove') setReason('');
   };
 
   const changeFreq = value => {
@@ -87,6 +91,11 @@ function MedCard({ m, name, onCommit, onOpenInfo, startOpen }) {
 
   const removeDose = id => { deleteDose(id); bump(n => n + 1); };
 
+  const stopMed = () => {
+    const { ok } = saveItem('pastMeds', { name, dose: m.dose, start: m.start, stop: todayKey(), reason });
+    if (ok) onCommit(removeMyMed(m.id), `${name} moved to Past medicines in My Health Record.`);
+  };
+
   const saveHold = () => {
     setPanel(null);
     onCommit(holdMyMed(m.id, name, reason), `${name} is on hold. Its reminders are paused.`);
@@ -104,7 +113,7 @@ function MedCard({ m, name, onCommit, onOpenInfo, startOpen }) {
             {name} {m.hold && <span className="badge badge--warning" style={{ marginLeft: '6px', verticalAlign: 'middle' }}>On hold</span>}
           </div>
           <div style={{ fontSize: 'var(--font-sm)', color: 'var(--text-secondary)', marginTop: '2px' }}>
-            {describeSchedule(m)}{m.time && s.unit !== 'none' ? ` · reminder ${m.time}` : ''}
+            {m.dose ? `${m.dose} · ` : ''}{describeSchedule(m)}{m.time && s.unit !== 'none' ? ` · reminder ${m.time}` : ''}
           </div>
           <div style={{ fontSize: 'var(--font-xs)', color: 'var(--text-muted)', marginTop: '2px' }}>
             {m.hold
@@ -120,15 +129,22 @@ function MedCard({ m, name, onCommit, onOpenInfo, startOpen }) {
         {!m.hold && s.unit !== 'day' && (
           <button className="btn btn--sm" onClick={() => toggle('log')} aria-expanded={panel === 'log'}>Log dose</button>
         )}
-        <button className="btn btn--outline btn--sm" onClick={() => toggle('schedule')} aria-expanded={panel === 'schedule'}>Schedule</button>
+        <button className="btn btn--outline btn--sm" onClick={() => toggle('schedule')} aria-expanded={panel === 'schedule'}>Dose and schedule</button>
         {m.hold
           ? <button className="btn btn--outline btn--sm" onClick={() => onCommit(resumeMyMed(m.id), `${name} resumed. Reminders are back on.`)}>Resume</button>
           : <button className="btn btn--outline btn--sm" onClick={() => toggle('hold')} aria-expanded={panel === 'hold'}>Hold</button>}
-        <button className="btn btn--outline btn--sm" onClick={() => onCommit(removeMyMed(m.id))} aria-label={`Remove ${name}`}>Remove</button>
+        <button className="btn btn--outline btn--sm" onClick={() => toggle('remove')} aria-expanded={panel === 'remove'} aria-label={`Stop or remove ${name}`}>Stop or remove</button>
       </div>
 
       {panel === 'schedule' && (
         <div style={panelStyle}>
+          <div style={{ display: 'grid', gap: 'var(--space-sm)', marginBottom: 'var(--space-sm)' }}>
+            <label>
+              <span style={labelStyle}>Dose</span>
+              <input value={m.dose || ''} onChange={e => onSave(updateMyMed(m.id, { dose: e.target.value }))} placeholder="e.g. 40 mg" maxLength={80} style={fieldStyle} />
+            </label>
+            <WhenInput id={`start-${m.id}`} label="Started" value={m.start} onChange={v => onSave(updateMyMed(m.id, { start: v }))} />
+          </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 'var(--space-sm)' }}>
             <label>
               <span style={labelStyle}>How it's given</span>
@@ -207,6 +223,24 @@ function MedCard({ m, name, onCommit, onOpenInfo, startOpen }) {
               ))}
             </div>
           )}
+        </div>
+      )}
+
+      {panel === 'remove' && (
+        <div style={panelStyle}>
+          <label>
+            <span style={labelStyle}>Why did it stop?</span>
+            <select value={reason} onChange={e => setReason(e.target.value)} style={fieldStyle}>
+              <option value="">Choose…</option>
+              {STOP_REASONS.map(r => <option key={r} value={r}>{r}</option>)}
+            </select>
+          </label>
+          <p style={noteStyle}>
+            Keeping a list of what you tried{m.start ? ` (this one since ${formatWhen(m.start)})` : ''} helps your doctor and your insurance.
+            Only stop a medicine when your care team has told you to.
+          </p>
+          <button className="btn mt-lg" style={{ width: '100%' }} onClick={stopMed} disabled={!reason}>I stopped it: move to Past medicines</button>
+          <button className="btn btn--outline" style={{ width: '100%', marginTop: 'var(--space-sm)' }} onClick={() => onCommit(removeMyMed(m.id))}>Added by mistake: just remove</button>
         </div>
       )}
 
@@ -326,6 +360,7 @@ export default function MyMedications() {
                 m={m}
                 name={nameOf(m)}
                 onCommit={commit}
+                onSave={setList}
                 onOpenInfo={id => navigate(`/medications/${id}`)}
                 startOpen={m.id === justAdded}
               />

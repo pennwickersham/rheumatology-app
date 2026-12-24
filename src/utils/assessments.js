@@ -3,8 +3,10 @@
    Patient-reported symptom scores + 28- and 68-joint map storage.
    All measures are standard, NON-PROPRIETARY patient-reported outcomes
    (no licensed instruments). Self-contained: uses its own prefixed
-   localStorage keys (rheum_assess_*) and depends on no other app module.
+   localStorage keys (rheum_assess_*); depends only on ./storage.
    ===================================================================== */
+
+import { writeRaw } from './storage';
 
 const KEY_SCORES = 'rheum_assess_scores';
 const KEY_JOINTS = 'rheum_assess_joints';
@@ -15,7 +17,7 @@ function load(key) {
   catch { return []; }
 }
 function save(key, arr) {
-  localStorage.setItem(key, JSON.stringify(arr));
+  writeRaw(key, JSON.stringify(arr));
 }
 
 /* =====================================================================

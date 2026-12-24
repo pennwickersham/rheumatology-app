@@ -36,7 +36,7 @@ export function getDocuments() {
 }
 
 function saveList(list) {
-  saveToStorage(KEY, list);
+  return saveToStorage(KEY, list);
 }
 
 /* ---------- file bytes ---------- */
@@ -88,6 +88,9 @@ export async function getDocumentData(id) {
   }
 }
 
+// Restore: put a file from a backup back under its original id.
+export const importDocumentData = (id, base64) => writeFileData(id, base64);
+
 async function deleteFileData(id) {
   try {
     if (isNative()) {
@@ -137,7 +140,10 @@ export async function addDocument({ title, date, type, file }) {
     size: file.size,
     createdAt: Date.now(),
   };
-  saveList([...getDocuments(), rec]);
+  if (!saveList([...getDocuments(), rec])) {
+    await deleteFileData(id);
+    throw new Error('This device is out of space for the app, so the file was not saved.');
+  }
   return rec;
 }
 

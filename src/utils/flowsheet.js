@@ -263,6 +263,17 @@ export function buildFlowsheetPdf(report = collectReport()) {
     y += 14;
   }
 
+  /* medical history (My Health Record) */
+  if (r.history && r.history.length) {
+    title('Medical history');
+    y += 14;
+    for (const s of r.history) {
+      para(s.title + ': ' + s.items.join('; '), { size: 9, color: INK });
+      y += 3;
+    }
+    y += 12;
+  }
+
   /* daily tracker */
   if (r.tracker) {
     title('Daily symptom tracker');

@@ -10,8 +10,8 @@
 import { jsPDF } from 'jspdf';
 import { sharePdf } from './flowsheet';
 import { getTrackerData } from './tracker';
-import { getMyMeds } from './myMeds';
-import { getMedicationById } from '../data/medications';
+import { currentMedLines } from './healthRecordPdf';
+import { historyLines } from './healthRecord';
 import { getScoresEntries, getJointEntries, fmtStiffMin } from './assessments';
 import {
   getDocuments, getDocumentData, typeLabel, isImage, isPdf, formatDocDate, todayLocal,
@@ -29,10 +29,12 @@ const SWAP = {
   '\u2018': "'", '\u2019': "'", '\u201C': '"', '\u201D': '"',
   '\u2013': '-', '\u2014': '-', '\u2026': '...', '\u2022': '-', '\u00A0': ' ',
 };
-const clean = s => String(s ?? '')
+// Accented letters outside Latin-1 lose the accent rather than the letter.
+const toLatin = c => c.normalize('NFKD').replace(/[^ -~\u00A1-\u00FF]/g, '');
+const clean = s => String(s ?? '').normalize('NFC')
   .replace(/[\u2018\u2019\u201C\u201D\u2013\u2014\u2026\u2022\u00A0]/g, c => SWAP[c])
   .replace(/[\t\r]/g, ' ')
-  .replace(/[^\n -~\u00A1-\u00FF]/g, '')
+  .replace(/[^\n -~\u00A1-\u00FF]/g, toLatin)
   .trim();
 
 const fmtShort = iso => new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
@@ -69,7 +71,7 @@ function loadImage(dataUrl, maxDim = 1400) {
 }
 
 /* ---------- page/layout helpers ---------- */
-function makeWriter(doc) {
+export function makeWriter(doc) {
   let y = 50;
   const w = {
     get y() { return y; },
@@ -123,27 +125,49 @@ function makeWriter(doc) {
   return w;
 }
 
-/* ---------- builder ---------- */
-export async function buildAppointmentPdf() {
-  const doc = new jsPDF({ unit: 'pt', format: 'letter' });   // 612 x 792
-  const w = makeWriter(doc);
-
-  /* header */
+export function drawHeader(doc, w, title) {
   doc.setTextColor(INK); doc.setFont('helvetica', 'bold'); doc.setFontSize(17);
-  doc.text('RheumCompanion \u2014 Appointment Summary', M, w.y);
+  doc.text('RheumCompanion \u2014 ' + title, M, w.y);
   doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(SUB);
   w.y += 15;
   doc.text('Patient-reported information entered in the RheumCompanion app. Generated ' +
     new Date().toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) + '.', M, w.y);
   w.y += 10; doc.setDrawColor(LINE); doc.setLineWidth(1); doc.line(M, w.y, M + W, w.y);
   w.y += 12;
+}
+
+/* footer + page numbers on every page */
+export function drawFooter(doc) {
+  const pages = doc.getNumberOfPages();
+  for (let i = 1; i <= pages; i++) {
+    doc.setPage(i);
+    doc.setDrawColor(LINE); doc.setLineWidth(0.8); doc.line(M, 742, M + W, 742);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(SUB);
+    doc.text('Patient-entered data for discussion with the care team. Not a medical record and not medical advice.', M, 754);
+    doc.text(`Page ${i} of ${pages}`, M + W, 754, { align: 'right' });
+  }
+}
+
+/* ---------- builder ---------- */
+export async function buildAppointmentPdf() {
+  const doc = new jsPDF({ unit: 'pt', format: 'letter' });   // 612 x 792
+  const w = makeWriter(doc);
+
+  drawHeader(doc, w, 'Appointment Summary');
 
   /* 1 \u2014 medications */
   w.heading('Current medications');
-  const meds = getMyMeds().map(m => getMedicationById(m.id)?.genericName || m.name || m.id);
+  const meds = currentMedLines();
   if (meds.length) meds.forEach(n => w.para('\u00B7 ' + n, { gap: 0 }));
   else w.muted('No medications listed in My Medications.');
   w.y += 4;
+
+  /* history from My Health Record */
+  for (const s of historyLines()) {
+    w.heading(s.title);
+    s.items.forEach(line => w.para('\u00B7 ' + line, { gap: 1 }));
+    w.y += 4;
+  }
 
   /* 2 \u2014 tracker, last 30 days */
   const cutoff = daysAgoLocal(DAYS - 1);
@@ -240,15 +264,7 @@ export async function buildAppointmentPdf() {
     }
   }
 
-  /* footer + page numbers on every page */
-  const pages = doc.getNumberOfPages();
-  for (let i = 1; i <= pages; i++) {
-    doc.setPage(i);
-    doc.setDrawColor(LINE); doc.setLineWidth(0.8); doc.line(M, 742, M + W, 742);
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(SUB);
-    doc.text('Patient-entered data for discussion with the care team. Not a medical record and not medical advice.', M, 754);
-    doc.text(`Page ${i} of ${pages}`, M + W, 754, { align: 'right' });
-  }
+  drawFooter(doc);
   return doc;
 }
 
